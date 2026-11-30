@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Summarize and compare Claude Code, Codex and T3 Code configuration across machines.
+"""Summarize and compare Claude Code, Codex, Antigravity and T3 Code configuration across machines.
 
 Usage:
   python3 config_summary.py summary [--home DIR] > this-machine.json
@@ -23,16 +23,23 @@ try:
 except ImportError:  # Python 3.10
     tomllib = None
 
-INSTRUCTION_FILES = [".claude/CLAUDE.md", ".codex/AGENTS.md"]
+INSTRUCTION_FILES = [".claude/CLAUDE.md", ".codex/AGENTS.md", ".gemini/config/GEMINI.md"]
 SKILL_DIRS = {
     "skills: shared (~/.agents/skills)": ".agents/skills",
     "skills: claude (~/.claude/skills)": ".claude/skills",
     "skills: codex only (~/.codex/skills)": ".codex/skills",
+    "skills: antigravity (~/.gemini/config/skills)": ".gemini/config/skills",
 }
 # Values that are paths, project-specific or machine state; compare them by hand if needed.
 CLAUDE_SKIPPED_KEYS = {"hooks", "statusLine", "autoMode", "env", "enabledPlugins", "extraKnownMarketplaces"}
 CODEX_SCALAR_SKIPPED_KEYS = {"notify", "sqlite_home", "log_dir"}
-T3_CLIENT_SKIPPED_KEYS = {"onboardingCompletedAt", "mainWindowBounds"}
+T3_SETTINGS_SKIPPED_KEYS = {"projectSettingsOverrides"}
+T3_CLIENT_SKIPPED_KEYS = {"onboardingCompletedAt", "mainWindowBounds", "voiceMicrophones"}
+ANTIGRAVITY_USER_SETTINGS_SKIPPED_KEYS = {
+    "remoteControlHostname",
+    "permissionGrantsV2Migrated",
+    "sandboxEnabledAtV2Migration",
+}
 
 
 def read_json(path):
@@ -100,10 +107,32 @@ def summarize_codex(home):
 def summarize_t3(home):
     userdata = home / ".t3/userdata"
     settings = read_json(userdata / "settings.json")
+    if settings is not None:
+        settings = {k: v for k, v in settings.items() if k not in T3_SETTINGS_SKIPPED_KEYS}
     client = read_json(userdata / "client-settings.json")
     if client is not None:
         client = {k: v for k, v in client.items() if k not in T3_CLIENT_SKIPPED_KEYS}
     return {"t3: settings": settings, "t3: client settings": client}
+
+
+def summarize_antigravity(home):
+    cfg_dir = home / ".gemini/config"
+    if not cfg_dir.is_dir():
+        return {"antigravity": None}
+    config = read_json(cfg_dir / "config.json") or {}
+    mcp = read_json(cfg_dir / "mcp_config.json") or {}
+    hooks = read_json(cfg_dir / "hooks.json") or {}
+    user_settings = config.get("userSettings") or {}
+    return {
+        "antigravity: installed plugins": list_skills(cfg_dir / "plugins"),
+        "antigravity: enabled plugins": enabled_names(config.get("plugins")),
+        "antigravity: mcp servers": sorted((mcp.get("mcpServers") or {}).keys()),
+        "antigravity: hooks": sorted((hooks.get("hooks") or {}).keys()),
+        "antigravity: rules": list_skills(cfg_dir / "rules"),
+        "antigravity: user settings": {
+            k: v for k, v in user_settings.items() if k not in ANTIGRAVITY_USER_SETTINGS_SKIPPED_KEYS
+        },
+    }
 
 
 def summarize(home):
@@ -114,6 +143,7 @@ def summarize(home):
     summary.update(summarize_claude(home))
     summary.update(summarize_codex(home))
     summary.update(summarize_t3(home))
+    summary.update(summarize_antigravity(home))
     return summary
 
 

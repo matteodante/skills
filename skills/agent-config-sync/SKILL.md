@@ -1,11 +1,11 @@
 ---
 name: agent-config-sync
-description: Compare and synchronize Claude Code, Codex and T3 Code configuration across machines (macOS, Windows, Linux) — instructions, skills, plugins, MCP servers, settings and logins. Sets up SSH access when the other machine is unreachable, lets the user choose how to resolve each difference, applies the changes with each tool's own CLI and verifies the result. Use when the user wants the same agent setup on several computers, asks why two machines behave differently, or moves to a new machine.
+description: Compare and synchronize Claude Code, Codex, Antigravity and T3 Code configuration across machines (macOS, Windows, Linux) — instructions, skills, plugins, MCP servers, settings and logins. Sets up SSH access when the other machine is unreachable, lets the user choose how to resolve each difference, applies the changes with each tool's own CLI and verifies the result. Use when the user wants the same agent setup on several computers, asks why two machines behave differently, or moves to a new machine.
 ---
 
 # Agent config sync
 
-The goal: the same Claude Code, Codex and T3 Code setup on every machine the user names. Every difference is resolved the way the user chooses, every change is verified, and every login still needed is listed at the end.
+The goal: the same Claude Code, Codex, Antigravity and T3 Code setup on every machine the user names. Every difference is resolved the way the user chooses, every change is verified, and every login still needed is listed at the end.
 
 ## 1. Reach every machine
 
@@ -24,7 +24,7 @@ The summary reads files only. It reports skills, plugins and MCP servers by name
 
 ## 3. Let the user decide
 
-Group the differences and ask with a multiple-choice question when the host supports one. Use one question per group: instructions, skills, Claude plugins, MCP servers, Codex app plugins, and setting values. For each group, name the actual items and offer:
+Group the differences and ask with a multiple-choice question when the host supports one. Use one question per group: instructions, skills, Claude plugins, MCP servers, Codex app plugins, Antigravity (plugins, MCP servers, user settings, rules), and setting values. For each group, name the actual items and offer:
 
 - **Union on every machine (recommended for skills, plugins and MCP servers).** Leave out items that only work on one OS and say which ones.
 - **One machine is the reference.** This usually fits setting values; recommend the machine the user configured most recently.
@@ -36,13 +36,14 @@ For instruction files that contradict each other, quote both versions and ask wh
 
 - Back up every file before you change it, next to the original (`FILE.before-sync`). If the user asks for cleanup, delete these backups once the final verification passes.
 - Use each tool's own commands: `npx skills add` from the source in `.skill-lock.json`, `claude plugin install`, `claude mcp add`. Edit JSON and TOML with a parser and validate before writing. Never edit files by string search on one line.
-- Keep one copy of each skill in `.agents/skills/`, linked into `.claude/skills/`. Remove duplicates that a plugin already provides.
+- Keep one copy of each skill in `.agents/skills/` (Codex and Antigravity read it directly; Claude Code links from `.claude/skills/`). Avoid duplicating shared skills into `.gemini/config/skills/`, and remove duplicates that a plugin already provides.
+- Antigravity plugins live in `.gemini/config/plugins/` with enablement recorded in `.gemini/config/config.json`; Marketplace plugins are added via Antigravity UI / `agy plugin`.
 - Install missing CLIs that a configured MCP server needs, for example the Railway CLI for the `railway` MCP. Use the machine's normal package manager and respect the user's rules about where tools live.
 - When the user asked for it, remove what the sync made redundant: old copies, abandoned temp files, stray config files. Look at each target before deleting it.
 
 ## 5. Verify and hand off
 
-Run `summary` again on every machine and `compare` again. Every remaining difference must be one the user chose or one that is OS-specific. Check authentication with `claude mcp list`, `codex login status`, `codex mcp list` and each CLI's `whoami`. Then report:
+Run `summary` again on every machine and `compare` again. Every remaining difference must be one the user chose or one that is OS-specific. Check authentication with `claude mcp list`, `codex login status`, `codex mcp list`, Antigravity plugins/MCP status, and each CLI's `whoami` (for example `gemini-api whoami` when installed). Then report:
 
 - what changed on each machine, and where the backups are;
 - the differences that remain, and why;

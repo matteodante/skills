@@ -33,14 +33,27 @@ Machine-specific tables that you should not copy: `notify`, `[mcp_servers.node_r
 | Client UI settings: follow-up behavior, sidebar, fonts, browser | `.t3/userdata/client-settings.json` |
 | Keybindings | `.t3/userdata/keybindings.json` |
 
-Do not copy `desktop-settings.json` (window bounds, exposure mode), `environment-id`, `secrets/`, tokens or databases. Restart T3 Code after editing these files. When the T3 MCP tools are available, prefer `t3_environment_preferences_update` for the environment-wide preferences.
+Do not copy `desktop-settings.json` (window bounds, exposure mode), `environment-id`, `secrets/`, tokens, databases, `voiceMicrophones`, or `projectSettingsOverrides`. Restart T3 Code after editing these files. When the T3 MCP tools are available, prefer `t3_environment_preferences_update` for the environment-wide preferences.
+
+## Antigravity
+
+| What | Where | Change it with |
+| --- | --- | --- |
+| Global rules | `.gemini/config/GEMINI.md` (and `.gemini/config/rules/*.md`) | Edit the file |
+| Settings & plugin states | `.gemini/config/config.json` (`userSettings`, `plugins`) | Edit the JSON and validate it |
+| Global MCP servers | `.gemini/config/mcp_config.json` | Edit the JSON and validate it |
+| Global hooks | `.gemini/config/hooks.json` | Edit the JSON and validate it |
+| Plugins | `.gemini/config/plugins/<name>/` | Managed via Antigravity Marketplace / `agy plugin` |
+| Skills | `.agents/skills/` (shared), `.gemini/config/skills/` (Antigravity-only overrides) | Keep shared skills only in `.agents/skills/`; do not duplicate them into `.gemini/config/skills/` |
+
+Machine-specific entries that you should not copy: `userSettings.remoteControlHostname`, `userSettings.permissionGrantsV2Migrated`, `userSettings.sandboxEnabledAtV2Migration`, `sidecars` (machine `projectId`), `projects/`, and `.gemini/antigravity/` runtime DBs/state.
 
 ## Skills
 
-The `skills` CLI (`npx skills add SOURCE -g -a claude-code -a codex -s NAME… -y`) keeps one copy of each skill in `.agents/skills/`. Codex reads that folder directly. Claude Code sees the skill through a link in `.claude/skills/`: a symlink on macOS and Linux, a junction on Windows. The source of every installed skill is recorded in `.agents/.skill-lock.json`.
+The `skills` CLI (`npx skills add SOURCE -g -a claude-code -a codex -s NAME… -y`) keeps one copy of each skill in `.agents/skills/`. Codex and Antigravity read `.agents/skills/` directly. Claude Code sees the skill through a link in `.claude/skills/`: a symlink on macOS and Linux, a junction on Windows. The source of every installed skill is recorded in `.agents/.skill-lock.json`.
 
 - Reinstall a skill on the other machine from its lock entry rather than copying files, so later `npx skills update` runs keep working.
-- Copy only the skills that have no lock entry. Put them in `.agents/skills/`, then link them into `.claude/skills/`. On Windows: `New-Item -ItemType Junction -Path … -Target …`.
+- Copy only the skills that have no lock entry. Put them in `.agents/skills/`, then link them into `.claude/skills/`. On Windows: `New-Item -ItemType Junction -Path … -Target …`. Do not duplicate shared skills into `.gemini/config/skills/`.
 - If a Claude plugin already ships a skill (hyperframes, runpod, unreal…), install that skill for Codex only (`-a codex`). Otherwise Claude loads it twice.
 - Skills with their own installer, such as impeccable, are managed with that installer, never with `npx skills`.
 
