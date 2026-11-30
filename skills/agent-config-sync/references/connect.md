@@ -55,3 +55,6 @@ ssh USER@HOST 'powershell -NoProfile -ExecutionPolicy Bypass -File script.ps1 & 
 - On Windows, `bash` in PATH can resolve to `C:\Windows\System32\bash.exe`, which is WSL, not Git Bash. Use the full Git Bash path when testing scripts, for example `"C:\Program Files\Git\bin\bash.exe"`. Claude Code itself runs hook and status line commands through Git Bash.
 - Archives made on macOS carry `._*` AppleDouble files. Create them with `COPYFILE_DISABLE=1 tar …`, or delete `._*` after extracting.
 - Interactive logins started over SSH (`railway login`, OAuth flows) often fail or open a browser nobody can see. Leave logins to the user on that machine.
+- For read-only inspection and JSON edits over SSH without `cmd.exe` multiline quoting issues, pipe a Python script directly to `ssh USER@HOST "python -"`.
+- Do not copy secrets out of OS keyrings over SSH: macOS `go-keyring` stores `go-keyring-base64:` wrappers and `security` can block on GUI prompts, while non-interactive Windows SSH sessions often cannot reach Windows Credential Manager (CLIs such as `gemini-api` silently fall back to plaintext `config.yaml`). Configure API keys locally in an interactive terminal on each machine.
+- User `PATH` changes applied over SSH on Windows only take effect in newly opened terminals and IDEs.

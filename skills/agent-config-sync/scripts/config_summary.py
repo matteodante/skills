@@ -71,6 +71,27 @@ def list_skills(path):
     return sorted(entry.name for entry in path.iterdir() if not entry.name.startswith("."))
 
 
+def broken_skill_links(home):
+    broken = []
+    for relative in SKILL_DIRS.values():
+        skill_dir = home / relative
+        if not skill_dir.is_dir():
+            continue
+        for entry in sorted(skill_dir.iterdir(), key=lambda p: p.name):
+            if entry.name.startswith("."):
+                continue
+            if relative == ".claude/skills" and entry.name == "synced":
+                continue
+            try:
+                ok = (entry / "SKILL.md").is_file()
+            except OSError as exc:
+                broken.append(f"{relative}/{entry.name}: {exc}")
+                continue
+            if not ok:
+                broken.append(f"{relative}/{entry.name}: missing SKILL.md")
+    return broken
+
+
 def enabled_names(table):
     return sorted(name for name, value in (table or {}).items() if value is True or (isinstance(value, dict) and value.get("enabled")))
 
@@ -140,6 +161,7 @@ def summarize(home):
     summary["instructions"] = {name: file_hash(home / name) for name in INSTRUCTION_FILES}
     for label, relative in SKILL_DIRS.items():
         summary[label] = list_skills(home / relative)
+    summary["skills: broken links"] = broken_skill_links(home)
     summary.update(summarize_claude(home))
     summary.update(summarize_codex(home))
     summary.update(summarize_t3(home))

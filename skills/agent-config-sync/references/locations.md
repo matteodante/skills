@@ -52,8 +52,10 @@ Machine-specific entries that you should not copy: `userSettings.remoteControlHo
 
 The `skills` CLI (`npx skills add SOURCE -g -a claude-code -a codex -s NAME… -y`) keeps one copy of each skill in `.agents/skills/`. Codex and Antigravity read `.agents/skills/` directly. Claude Code sees the skill through a link in `.claude/skills/`: a symlink on macOS and Linux, a junction on Windows. The source of every installed skill is recorded in `.agents/.skill-lock.json`.
 
-- Reinstall a skill on the other machine from its lock entry rather than copying files, so later `npx skills update` runs keep working.
-- Copy only the skills that have no lock entry. Put them in `.agents/skills/`, then link them into `.claude/skills/`. On Windows: `New-Item -ItemType Junction -Path … -Target …`. Do not duplicate shared skills into `.gemini/config/skills/`.
+- Reinstall a skill on the other machine from its lock entry rather than copying files, so later `npx skills update` runs keep working. If an entry in `.agents/.skill-lock.json` was removed upstream, check whether a plugin already ships it or copy the folder and create the link/junction manually.
+- Copy only the skills that have no lock entry. Put them in `.agents/skills/`, then link them into `.claude/skills/`. On Windows: `New-Item -ItemType Junction -Path … -Target …` (or `cmd /c mklink /J … …`).
+- On Windows, NTFS junctions can fail traversal with `WinError 448` ("untrusted mount point") even when `Get-ChildItem` shows a valid target. Verify `SKILL.md` is readable through each link (`config_summary.py` flags broken links automatically), remove only the broken junction (`cmd /c rmdir <link>`), and recreate it with `cmd /c mklink /J <link> <target>`.
+- Check `.gemini/config/skills/` for duplicate copies of `.agents/skills/` entries and back up/clear them (`.gemini/config/skills.before-sync`) so Antigravity reads directly from `.agents/skills/` without drift.
 - If a Claude plugin already ships a skill (hyperframes, runpod, unreal…), install that skill for Codex only (`-a codex`). Otherwise Claude loads it twice.
 - Skills with their own installer, such as impeccable, are managed with that installer, never with `npx skills`.
 
