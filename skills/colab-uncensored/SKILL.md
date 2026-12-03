@@ -49,12 +49,13 @@ python3 scripts/colab_llm_client.py --prompt "Your prompt here"
 
 Supports `--system`, `--model`, `--base-url`, `--max-tokens`, `--temperature`, and `--prompt -` (stdin). For external harnesses (OpenAI SDK, Codex, Claude Code), see [glm53-and-custom-models.md](references/glm53-and-custom-models.md).
 
-### 4. Stop and Verify Billing
+### 4. Stop and Verify Billing (or Enable 2-Hour Autostop)
 
 Always tear down the tunnel and stop the Colab session when finished unless the user explicitly asks to keep it running:
 
 - For the turnkey GLM-5.3 session: `./vendor/alesha-tools/colab-g4-glm53/stop.sh`
 - For a custom session: kill the local `ssh` port-forward and run `colab stop -s <session>`
+- **Optional 2-hour inactivity autostop**: start the SSH tunnel on port `18101` (`--port 18101 --bg`) and run `python3 scripts/autostop_watchdog.py --listen-port 18100 --target-port 18101 --idle-seconds 7200 --session glm53` so clients keep using `127.0.0.1:18100` and 2 hours of idle time automatically triggers `stop.sh`.
 
 Verify with `colab sessions` and `colab usage` that the session is gone and burn rate is `0.00/hr`.
 

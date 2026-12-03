@@ -58,7 +58,26 @@ export OPENAI_API_KEY="sk-local"
 & 'C:\Program Files\Git\bin\bash.exe' 'vendor/alesha-tools/colab-g4-glm53/stop.sh'
 ```
 
-## 5. Updating the Upstream Subtree
+## 5. Autostop After 2 Hours of Inactivity
+
+Start the SSH tunnel on port `18101` and let `scripts/autostop_watchdog.py` listen on `18100`:
+
+```bash
+# macOS / Linux
+./vendor/alesha-tools/colab-g4-glm53/start.sh 2.51 --port 18101 --bg
+python3 skills/colab-uncensored/scripts/autostop_watchdog.py --listen-port 18100 --target-port 18101 --idle-seconds 7200 --session glm53
+```
+
+```powershell
+# Windows (PowerShell)
+$env:COLAB_BIN = "$env:USERPROFILE\.local\bin\colab.exe"
+& 'C:\Program Files\Git\bin\bash.exe' 'vendor/alesha-tools/colab-g4-glm53/start.sh' 2.51 --port 18101 --bg
+python skills/colab-uncensored/scripts/autostop_watchdog.py --listen-port 18100 --target-port 18101 --idle-seconds 7200 --session glm53
+```
+
+OpenCode and other clients continue pointing to `http://127.0.0.1:18100/v1`. After 2 hours (`7200` seconds) with no active connections or traffic, the watchdog automatically runs `stop.sh` (or `colab stop -s <session>`) and exits.
+
+## 6. Updating the Upstream Subtree
 
 ```bash
 git subtree pull --prefix=vendor/alesha-tools https://github.com/alesha-pro/tools.git main --squash
