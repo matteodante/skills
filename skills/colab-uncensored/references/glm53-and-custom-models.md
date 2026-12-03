@@ -1,0 +1,65 @@
+# Turnkey GLM-5.3, Custom Models, and Maintenance
+
+## 1. Turnkey GLM-5.3-Flash Uncensored (`vendor/alesha-tools/colab-g4-glm53/`)
+
+| Tier | Size | Default Context | Decode Speed | Cold Start |
+|---|---:|---:|---:|---:|
+| `2.51` | 98.1 GiB | 131K (`k8v4`) | ~102.3 tok/s | ~10–12 min |
+| `3.05` | 117.5 GiB | 131K (`int8`+stream) | ~89–95 tok/s | ~12–13 min |
+| `4.05` | 153.8 GiB | 131K (`k8v4`) | ~71.8 tok/s | ~18–20 min |
+
+- **Burn rate**: ~10.05 CU/hr (Google AI Pro: ~19.9 hr/mo at 200 CU; Google AI Ultra: ~99.5 hr/mo at 1,000 CU or ~199 hr/mo at 2,000 CU).
+- **Ephemeral disk**: `/content` (236 GB) is wiped when `colab stop` runs.
+
+## 2. Running Any Custom Uncensored Model on Colab
+
+To run another abliterated/uncensored model (for example `llama-server` with GGUF, `vLLM` with FP8/AWQ, or `Project Maya` with another EXL3 model):
+
+1. **Provision GPU VM**:
+   ```bash
+   colab new --gpu G4 -s custom-llm
+   ```
+   Do not pass `--high-mem` with `--gpu G4` (G4 already allocates 176 GiB RAM / 48 vCPU, and the backend rejects `shape=hm` for G4).
+2. **SSH key requirement**: Colab accepts `ed25519` / `ecdsa` keys and rejects RSA keys. Reuse `~/.ssh/id_ed25519_colab` or generate one with `ssh-keygen -t ed25519 -N "" -f ~/.ssh/id_ed25519_colab`.
+3. **CUDA PATH in non-interactive SSH**: `colab ssh` does not include `/usr/local/cuda/bin` in `PATH` by default; export `PATH="/usr/local/cuda/bin:$PATH"` before building CUDA kernels.
+4. **Bind away from port `8080`**: Port `8080` is occupied by an internal Colab service. Bind your OpenAI-compatible server to `127.0.0.1:8090` (or another free port).
+5. **Port-forward to localhost**:
+   ```bash
+   ssh -N -L 127.0.0.1:18100:127.0.0.1:8090 \
+     -i ~/.ssh/id_ed25519_colab \
+     -o "ProxyCommand=colab ssh --proxy-mode -s custom-llm -i ~/.ssh/id_ed25519_colab" \
+     -o ServerAliveInterval=20 -o ServerAliveCountMax=3 \
+     root@colab
+   ```
+6. **Stop when finished**:
+   ```bash
+   colab stop -s custom-llm && colab sessions && colab usage
+   ```
+
+## 3. Client Configuration
+
+Once `http://127.0.0.1:18100/v1/models` returns `200 OK`:
+
+- **OpenAI Base URL**: `http://127.0.0.1:18100/v1`
+- **Anthropic Base URL** (when using Project Maya): `http://127.0.0.1:18100`
+- **API Key / Token**: any non-empty string (for example `sk-local`)
+
+```bash
+export OPENAI_BASE_URL="http://127.0.0.1:18100/v1"
+export OPENAI_API_KEY="sk-local"
+```
+
+## 4. Windows Notes
+
+`start.sh`, `tunnel.sh`, and `stop.sh` are Bash scripts. From PowerShell 7 on Windows, run them via Git Bash:
+
+```powershell
+& 'C:\Program Files\Git\bin\bash.exe' 'vendor/alesha-tools/colab-g4-glm53/start.sh' 2.51 --bg
+& 'C:\Program Files\Git\bin\bash.exe' 'vendor/alesha-tools/colab-g4-glm53/stop.sh'
+```
+
+## 5. Updating the Upstream Subtree
+
+```bash
+git subtree pull --prefix=vendor/alesha-tools https://github.com/alesha-pro/tools.git main --squash
+```

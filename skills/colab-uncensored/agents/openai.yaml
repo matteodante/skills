@@ -1,0 +1,4 @@
+interface:
+  display_name: "Colab Uncensored Models"
+  short_description: "Run and query uncensored LLMs on Google Colab GPUs"
+  default_prompt: "Use $colab-uncensored to provision, tunnel, query, or stop an uncensored model on Google Colab."
