@@ -36,6 +36,11 @@ Choose between the turnkey GLM-5.3-Flash launcher or a custom uncensored model:
   - `4.05` bpw (~71.8 tok/s, 153.8 GiB, ~18–20 min cold start)
   - Start: `./vendor/alesha-tools/colab-g4-glm53/start.sh 2.51 --bg` (add `--ctx 262144` for 262K context).
   - Reconnect dropped tunnel without reprovisioning: `./vendor/alesha-tools/colab-g4-glm53/tunnel.sh glm53 18100 --bg`.
+- **Turnkey: Qwen4-35B-A3B abliterated (GGUF, llama.cpp, 400k context)**:
+  - Needs a Hugging Face token with access to the gated repo `orcarouter/Qwen4-35B-A3B-abliterated-GGUF` (`HF_TOKEN` or `~/.cache/huggingface/token`).
+  - Start: `scripts/start_llama_qwen4.sh` (Windows: `pwsh scripts/qwen4-start.ps1`). It rotates A100, H100, G4 until one is assigned, builds mainline llama.cpp, downloads the 28.8 GB GGUF, serves it on `:8090` and tunnels it to `127.0.0.1:18100`. Flags: `--gpu A100,H100,G4`, `--file Mix-31G|Mix-33G`, `--ctx 409600`, `--mtp`.
+  - Stop: `pwsh scripts/qwen4-stop.ps1` (or kill the tunnel and `colab stop -s qwen4`).
+  - Details and open points: [glm53-and-custom-models.md](references/glm53-and-custom-models.md#7-qwen4-35b-a3b-abliterated-llamacpp).
 - **Custom uncensored model (llama.cpp, vLLM, Project Maya, etc.)**:
   - Provision a G4 VM (`colab new --gpu G4 -s <session>`, do **not** pass `--high-mem` on G4), connect via `colab ssh -s <session>`, start the inference server on a non-`8080` port (port `8080` is reserved by Colab; use e.g. `8090`), and forward it to `127.0.0.1:18100` with `ssh -N -L 127.0.0.1:18100:127.0.0.1:8090`. See [glm53-and-custom-models.md](references/glm53-and-custom-models.md) for details and gotchas.
 
@@ -54,7 +59,7 @@ Supports `--system`, `--model`, `--base-url`, `--max-tokens`, `--temperature`, a
 Always tear down the tunnel and stop the Colab session when finished unless the user explicitly asks to keep it running:
 
 - For the turnkey GLM-5.3 session: `./vendor/alesha-tools/colab-g4-glm53/stop.sh`
-- For a custom session: kill the local `ssh` port-forward and run `colab stop -s <session>`
+- For a custom session (including Qwen4): kill the local `ssh` port-forward and run `colab stop -s <session>`
 - **Optional 2-hour inactivity autostop**: start the SSH tunnel on port `18101` (`--port 18101 --bg`) and run `python3 scripts/autostop_watchdog.py --listen-port 18100 --target-port 18101 --idle-seconds 7200 --session glm53` so clients keep using `127.0.0.1:18100` and 2 hours of idle time automatically triggers `stop.sh`.
 
 Verify with `colab sessions` and `colab usage` that the session is gone and burn rate is `0.00/hr`.

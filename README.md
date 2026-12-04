@@ -11,7 +11,7 @@ A small collection of portable agent skills for Codex and Claude Code.
 | [moonshot](skills/moonshot/SKILL.md) | Imagine the absolute moonshot for improving something: unlimited dev resources, 12 months, grounded in how it works today. |
 | [project-launch](skills/project-launch/SKILL.md) | Take a finished project public: release and license, a fact-checked article, blog, portfolio and CV, a demo video and short posts, each published only with approval. |
 | [agent-config-sync](skills/agent-config-sync/SKILL.md) | Compare and synchronize Claude Code, Codex and T3 Code setups across macOS, Windows and Linux machines: SSH access, a choice per difference, verification and the logins still needed. |
-| [colab-uncensored](skills/colab-uncensored/SKILL.md) | Provision, tunnel, query, and stop uncensored LLMs on Google Colab GPUs via `google-colab-cli` and `vendor/alesha-tools`. |
+| [colab-uncensored](skills/colab-uncensored/SKILL.md) | Provision, tunnel, query, and stop uncensored LLMs on Google Colab GPUs via `google-colab-cli` and `vendor/alesha-tools`, with turnkey launchers for GLM-5.3-Flash and Qwen4-35B-A3B abliterated. |
 
 The iOS skill has three modes: **Define**, **Build**, and **Ship**. It keeps country-specific demand evidence separate from assumptions, reuses approved product decisions, and creates only the app, website, backend, and release components the requested scope needs.
 

@@ -82,3 +82,18 @@ OpenCode and other clients continue pointing to `http://127.0.0.1:18100/v1`. Aft
 ```bash
 git subtree pull --prefix=vendor/alesha-tools https://github.com/alesha-pro/tools.git main --squash
 ```
+
+## 7. Qwen4-35B-A3B abliterated (llama.cpp)
+
+`scripts/start_llama_qwen4.sh` runs `orcarouter/Qwen4-35B-A3B-abliterated-GGUF` (gated, `Mix-31G` is 28.8 GB, `Mix-33G` is 30.8 GB) with plain llama.cpp, not Project Maya. Settings come from the Qwen4 model card and the Unsloth Qwen4 guide:
+
+- Build the latest mainline `master` (Qwen4 support landed in llama.cpp PR #33626) with `-DGGML_CUDA=ON -DBUILD_SHARED_LIBS=OFF`.
+- Engram on CPU/SSD: `--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU` (about 30% of a 4-bit quant), which frees VRAM for context.
+- Thinking-mode sampling: `--temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0`. Without thinking use `--reasoning off --temp 0.7 --top-p 0.8 --top-k 20 --presence-penalty 1.5`.
+- Context 409600 with `-ctk q8_0 -ctv q8_0 --flash-attn on`.
+- `--mtp` adds `--spec-type draft-mtp --spec-draft-n-max 2` (Unsloth measured about 1.3x faster decoding). It is off by default because the orcarouter GGUF may not contain the MTP head.
+- GPUs: A100, H100, G4 are tried in rotation (the file needs at least 40 GB). Colab often answers `503 Service Unavailable`; the script retries.
+
+Not verified on a live VM yet: that this GGUF loads in current llama.cpp, that 400k context fits on an A100 40 GB, and the generation speed.
+
+Windows: pass `COLAB_BIN` with forward slashes (`C:/Users/<you>/.local/bin/colab.exe`). With backslashes the SSH `ProxyCommand` loses the separators and fails with `exec: ...colab.exe: not found`. The same applies to `start.sh` and `tunnel.sh`. `scripts/qwen4-start.ps1` and `scripts/qwen4-stop.ps1` handle this.
