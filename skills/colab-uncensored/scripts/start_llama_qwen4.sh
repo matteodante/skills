@@ -46,6 +46,8 @@ case "$GPU" in
   *) echo "Unsupported GPU: $GPU" >&2; exit 1 ;;
 esac
 echo "[qwen4] assigned $GPU"
+# Never leave a billable VM behind if provisioning fails after assignment.
+trap 'rc=$?; [ "$rc" -ne 0 ] && { echo "[qwen4] failed (rc=$rc), stopping session"; "$COLAB_BIN" stop -s "$SESSION" || true; }' EXIT
 
 remote() {
   ssh -i "$KEY" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
@@ -78,4 +80,5 @@ echo "[qwen4] waiting for llama-server..."
 until remote "curl -sf http://127.0.0.1:8090/v1/models >/dev/null"; do
   remote "tail -n 2 /tmp/llama.log" || true; sleep 20
 done
+trap - EXIT
 exec "$TOOLS/tunnel.sh" "$SESSION" "$PORT" --bg

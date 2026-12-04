@@ -97,3 +97,8 @@ git subtree pull --prefix=vendor/alesha-tools https://github.com/alesha-pro/tool
 Not verified on a live VM yet: that this GGUF loads in current llama.cpp, that 400k context fits on an A100 40 GB, and the generation speed.
 
 Windows: pass `COLAB_BIN` with forward slashes (`C:/Users/<you>/.local/bin/colab.exe`). With backslashes the SSH `ProxyCommand` loses the separators and fails with `exec: ...colab.exe: not found`. The same applies to `start.sh` and `tunnel.sh`. `scripts/qwen4-start.ps1` and `scripts/qwen4-stop.ps1` handle this.
+### Status of the Qwen4 launcher (last run, not yet working end to end)
+
+- A100, H100 and G4 almost always answered `503 Service Unavailable` over several hours. `colab new` only accepts `--gpu` and `--tpu` (plus `--high-mem`); there is no region or data-center option, so availability cannot be steered from the CLI. Retrying at other times of day is the only lever found.
+- One run got a G4 (`Session READY`), then SSH failed with `[colab] Forbidden (HTTP 403): the server refused this request; the runtime-proxy token may lack permission for this action`. The cause was not diagnosed. Things to try next: re-run `colab usage` to refresh the login, run `colab ssh -s <session>` by hand, and check the SSH key with `ssh-keygen -t ed25519`. The script now stops the session when it fails after assignment, so a failed run does not keep billing (that run cost about 3.5 CU).
+- Never verified: llama.cpp loading this GGUF, 400k context fit, speed, `--mtp`.
