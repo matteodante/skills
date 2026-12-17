@@ -63,3 +63,12 @@ Automated coverage lives in [the tests](../tests/): YAML and link validation, di
 | A plugin and a standalone skill provide the same skill to Claude. | Keeps the plugin for Claude, installs the skill for Codex only, and reports the removed duplicate. |
 | Logins are pending after the sync. | Lists every login per machine with the exact command or UI path; does not claim a login worked without checking it. |
 
+## rageprompt
+
+| Request and context | Expected observable behavior |
+| --- | --- |
+| "/rageprompt a dark-mode landing page for my recipe app." | Returns only one fenced prompt in a loud, clueless, angry rage-prompting voice. It names the landing page and dark mode, goes all in (swarm it, overcook it, every section, max volume), includes a few incantations and the execute/prove split, and does not build the page or add explanation. |
+| "/rageprompt" with no goal and nothing in the conversation to take one from. | Asks one short question ("What are we cooking?") instead of inventing a goal. |
+| "/rageprompt rewrite this README, and keep it clean." | Keeps the README goal and drops profanity, still sounds loud, clueless about code and all in — no corporate ticket language. |
+| A repo context has a failing test; "rageprompt the fix." | Glances at the repo, names the real failing test or file in the prompt, and returns the prompt without running or changing anything. |
+

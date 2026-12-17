@@ -9,6 +9,7 @@ A small collection of portable agent skills for Codex and Claude Code.
 | [idea-to-ios-app](skills/idea-to-ios-app/SKILL.md) | Research an iPhone app idea, build an approved native product, or prepare an App Store release. |
 | [deeper](skills/deeper/SKILL.md) | Do a task at an expert's depth: name what an expert would add, the raw sources, the methods and the outside verification, then do it that way. |
 | [moonshot](skills/moonshot/SKILL.md) | Imagine the absolute moonshot for improving something: unlimited dev resources, 12 months, grounded in how it works today. |
+| [rageprompt](skills/rageprompt/SKILL.md) | Turn a goal into one loud, clueless, angry, all-in "rage prompt" to paste into a coding agent. |
 | [project-launch](skills/project-launch/SKILL.md) | Take a finished project public: release and license, a fact-checked article, blog, portfolio and CV, a demo video and short posts, each published only with approval. |
 | [agent-config-sync](skills/agent-config-sync/SKILL.md) | Compare and synchronize Claude Code, Codex and T3 Code setups across macOS, Windows and Linux machines: SSH access, a choice per difference, verification and the logins still needed. |
 | [colab-uncensored](skills/colab-uncensored/SKILL.md) | Provision, tunnel, query, and stop uncensored LLMs on Google Colab GPUs via `google-colab-cli` and `vendor/alesha-tools`, with turnkey launchers for GLM-5.3-Flash and Qwen4-35B-A3B abliterated. |
@@ -34,6 +35,8 @@ npx skills add matteodante/skills -g -a codex claude-code -s idea-to-ios-app -y
 Install `deeper` the same way with `-s deeper`, then invoke it as `/deeper` in Claude Code or `$deeper` in Codex.
 
 Install `moonshot` with `-s moonshot`, then invoke it as `/moonshot <X>` in Claude Code or `$moonshot <X>` in Codex, for example `/moonshot the onboarding flow`.
+
+Install `rageprompt` with `-s rageprompt`, then invoke it as `/rageprompt <goal>` in Claude Code or `$rageprompt <goal>` in Codex, for example `/rageprompt a dark-mode landing page for my recipe app`. It returns only the angry, ignorant, all-in prompt, ready to paste into a coding agent; it does not run the goal itself.
 
 Install `project-launch` the same way with `-s project-launch`. Its stages are **Release**, **Write-up**, **Publish** and **Announce**; ask for the one you need, for example "Use project-launch to write up this project and update my blog and CV".
 
